@@ -28,6 +28,7 @@ To select an alternative, edit [`gherkin-guidelines.md`](gherkin-guidelines.md) 
 | *Tags* | Not specified | What to use and where to use them |
 | *Indentation* | 2 spaces | 4 spaces or tabs |
 | *Blank lines* | 1 line between sections | Other line spacing rules |
+| *Rule grouping* | Optional when multiple business rules | Flat scenarios only |
 
 > [!NOTE]
 > For a specific Gherkin dialect, you may need to provide examples of syntax
