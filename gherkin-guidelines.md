@@ -34,9 +34,10 @@ This guidance assumes **Cucumber-compatible Gherkin** (the "Queen's Gherkin"). R
 ## Formatting rules (make diffs and parsing reliable)
 
 - **MUST** use one `Feature` per file.
-- **MAY** have multiple `Scenario` / `Scenario Outline` blocks under a single `Feature`.
+- **MAY** have multiple `Rule`, `Scenario`, and `Scenario Outline` blocks under a single `Feature`.
 - **MUST** indent the body of these sections by **2 spaces**:
   - `Feature`
+  - `Rule`
   - `Background`
   - `Scenario`
   - `Scenario Outline`
@@ -44,6 +45,7 @@ This guidance assumes **Cucumber-compatible Gherkin** (the "Queen's Gherkin"). R
 - **SHOULD** keep lines under **120 characters**.
 - **Vertical whitespace** (keep these together when editing a file):
   - **SHOULD** separate major sections with **one blank line**.
+  - **SHOULD** put **one blank line** between adjacent `Rule` blocks.
   - **SHOULD** put **one blank line** between adjacent `Scenario` / `Scenario Outline` blocks for
     readability and cleaner diffs.
   - **MUST NOT** put blank lines *between steps* within a scenario or background.
@@ -71,14 +73,36 @@ This guidance assumes **Cucumber-compatible Gherkin** (the "Queen's Gherkin"). R
 
 ---
 
+## Rule sections
+
+- **MAY** omit `Rule` entirely. Scenarios may sit directly under `Feature`.
+- **SHOULD** use `Rule` when a feature covers **multiple distinct business rules**; each `Rule`
+  groups the scenarios that illustrate that one rule.
+- **MUST** keep the `Rule:` title to a single line and name it as a **business rule**, not as a
+  scenario title.
+- **MAY** add a short free-form description under `Rule:` (same idea as under `Feature:`); no line
+  in that description may start with a Gherkin keyword.
+- **MUST** include at least one `Scenario` / `Scenario Outline` under each `Rule` that illustrates
+  the rule.
+- **SHOULD NOT** wrap every single scenario in its own `Rule` unless naming the business rule is
+  itself the documentation value.
+- **MUST NOT** nest `Rule` blocks.
+
+---
+
 ## Background sections
 
 - **MAY** omit `Background` entirely. `Background` is optional.
-- **MUST** use `Background` only for a starting state shared by **multiple** scenarios in the file.
-- **MUST NOT** have more than one `Background` section per `Feature` (and this guidance requires one
-  `Feature` per file).
-- **MUST NOT** use `Background` when only one scenario needs the setup.
-- **SHOULD** keep backgrounds short; if a background grows, consider splitting feature files.
+- **MUST** use `Background` only for a starting state shared by **multiple** scenarios in the same
+  scope (`Feature` or `Rule`).
+- **MUST NOT** have more than one `Background` section per `Feature`, and **MUST NOT** have more
+  than one `Background` section per `Rule`.
+- A feature-level `Background` applies only to scenarios placed **directly** under the `Feature`
+  (not inside a `Rule`). A rule-level `Background` applies only to scenarios **inside that**
+  `Rule`.
+- **MUST NOT** use `Background` when only one scenario in that scope needs the setup.
+- **SHOULD** keep backgrounds short; if a background grows, or if different scenarios need
+  different setup, consider splitting into more `Rule`s or feature files.
 
 ---
 
@@ -194,6 +218,7 @@ Before finalizing a scenario, verify:
 - [ ] Strict Given → When → Then order; `Then` outcomes are observable
 - [ ] No UI/automation mechanics leaked into steps
 - [ ] Blank line between scenarios in the same file
+- [ ] If using `Rule`: one business rule per `Rule`; no over-wrapping of single scenarios
 - [ ] Scenario is short (ideally < 10 steps); tables fit on one screen
 
 ---
@@ -236,4 +261,13 @@ Feature: <behavior area>
       | input   | outcome   |
       | <case1> | <result1> |
       | <case2> | <result2> |
+
+  Rule: <one business rule>
+    Background:
+      Given <setup shared by scenarios under this rule>
+
+    Scenario: <single behavior illustrating the rule>
+      Given <context>
+      When <action>
+      Then <observable outcome>
 ```
